@@ -47,7 +47,7 @@ UNICUT（无界云剪）是一款面向创作者、开发者与企业团队的�
 
 微信群：
 
-![qrcode](./qrcode.png)
+![qrcode](./qrcode.jpg)
 
 ### 适合谁使用
 
