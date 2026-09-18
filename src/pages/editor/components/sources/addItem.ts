@@ -35,7 +35,8 @@ export const addImageVideoAudioItem = async (
     fileType: item.type,
     type: item.type as any,
     isLocal: isLocal ? true : false,
-    noAudioTracks: !hasAudio,
+    // audio 素材必然存在音轨，不允许被标记为无音轨（否则导出合成时会被排除）
+    noAudioTracks: item.type === 'audio' ? false : !hasAudio,
     mustFetch: item.type === 'image' ? true : false,
     thumb: isLocal ? item._thumbPath || '' : item.urls.thumb,
     frames: isLocal ? item.attrs.frames || '' : item.attrs.frames,

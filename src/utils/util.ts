@@ -275,7 +275,8 @@ export function downloadJson(jsonData, fileName) {
 export async function checkVideoUrlHasAudio(url: string, type?: string) {
   // 检查格式
   const ext = type || utils.getFileTypeFromFileName(url);
-  if (['aac', 'mp3', 'wav'].includes(ext)) {
+  // 音频类型/常见音频格式必然存在音轨，无需探测
+  if (['audio', 'aac', 'mp3', 'wav', 'm4a', 'flac', 'ogg'].includes(ext)) {
     return true;
   }
   if (ext !== 'video') return false;

@@ -133,6 +133,19 @@ async function copyFileToLocal(
   return { relativePath: `${dirName ? dirName + '/' : ''}${actualFileName}`, fileName: actualFileName };
 }
 
+/** 将文件写入本地存储的指定相对路径（供工程包导入使用），root 可传入已获取的句柄避免重复查询 */
+export async function saveFileToLocal(
+  file: File | Blob,
+  relativePath: string,
+  root?: FileSystemDirectoryHandle,
+): Promise<string | null> {
+  const dir = root || (await getRootHandle());
+  if (!dir) return null;
+  const fileName = relativePath.split('/').filter(Boolean).pop() || 'file';
+  const result = await copyFileToLocal(dir, file, relativePath, fileName);
+  return result.relativePath;
+}
+
 /**
  * 创建本地 uploadBase64 回调（供 getUploadBeforeData 使用）
  * 直接将数据保存到本地文件夹，返回 { storage_path } 格式
@@ -466,6 +479,36 @@ async function deleteFileByPath(root: FileSystemDirectoryHandle, relativePath: s
   }
 }
 
+/** 读取本地素材文件为 File 对象（失败返回 null，不弹提示，供打包导出使用） */
+export async function getMaterialFile(relativePath: string): Promise<File | null> {
+  // 非本地资源，直接跳过
+  if (!relativePath.startsWith('materials/')) {
+    return null;
+  }
+
+  const root = await getRootHandle();
+  if (!root) return null;
+
+  try {
+    const parts = relativePath.split('/').filter(Boolean);
+    const fileName = parts.pop()!;
+    const dirPath = parts.join('/');
+
+    let dir = root;
+    if (dirPath) {
+      for (const seg of dirPath.split('/')) {
+        dir = await dir.getDirectoryHandle(seg);
+      }
+    }
+
+    const fileHandle = await dir.getFileHandle(fileName);
+    return await fileHandle.getFile();
+  } catch (err) {
+    console.warn('读取本地素材文件失败:', relativePath, err);
+    return null;
+  }
+}
+
 /** 读取素材文件为 URL */
 export async function getMaterialFileUrl(relativePath: string): Promise<string | null> {
 
@@ -676,23 +719,22 @@ export async function getLocalProjectList(params: ProjectListParams): Promise<[a
 }
 
 /**
- * 将资源中的相对路径解析为 blob URL 并缓存到 resourceManage
+ * 将资源中的本地素材路径解析为 blob URL 并缓存到 resourceManage
  * 在数据加载后和新增资源后调用
+ * 注意：video-core-sdk 1.0.69 起没有 cacheLocalBlobUrl 方法，需通过 fetchBlob 写入缓存
  */
 export async function hydrateResourcePaths(
   resources: Array<{ url?: string; thumb?: string; frames?: string; wave?: string; [key: string]: any }>,
-  resourceManage?: { cacheLocalBlobUrl: (path: string, blobUrl: string) => void },
+  resourceManage?: { fetchBlob: (path: string) => Promise<string> },
 ): Promise<void> {
   for (const res of resources) {
     const paths = [res.url, res.thumb, res.frames, res.wave].filter(
-      (p): p is string => !!p && !p.startsWith('blob:') && !p.startsWith('data:') && !/^https?:\/\//.test(p),
+      (p): p is string => !!p && p.startsWith('materials/'),
     );
     for (const p of paths) {
       try {
-        const blobUrl = await getMaterialFileUrl(p);
-        if (blobUrl && resourceManage) {
-          resourceManage.cacheLocalBlobUrl(p, blobUrl);
-        }
+        // fetchBlob 内部会调用 getMaterialFileUrl 解析 materials/ 路径并写入 blob 缓存
+        await resourceManage?.fetchBlob?.(p);
       } catch {
         /* ignore */
       }

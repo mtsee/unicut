@@ -5956,10 +5956,10 @@ vfile@^6.0.0:
     "@types/unist" "^3.0.0"
     vfile-message "^4.0.0"
 
-video-core-sdk@1.0.64:
-  version "1.0.64"
-  resolved "https://registry.npmmirror.com/video-core-sdk/-/video-core-sdk-1.0.64.tgz#71a32e89bb2fb89dacf1b7d5564a653ab6fe8669"
-  integrity sha512-FLhBJmiU6+kG9/vvGR/5nR88/LjO86LAuwCbhsCnxbPz80XOES5eM82FlYVEgk6oKJ4EWKXvs1lMdV+KAskqmA==
+video-core-sdk@1.0.70:
+  version "1.0.70"
+  resolved "https://registry.npmmirror.com/video-core-sdk/-/video-core-sdk-1.0.70.tgz#adc8aa9e7497a602c3dea7a702348c6e0b2910f0"
+  integrity sha512-J6d2UsZb0/9VT3ozxqeYtpbwIKp/9Bj7giXcQG23XyE1sLZ7yCPxb1ZcKrY4tm+ijwsZhFLfwLzat5PMq4s2PQ==
 
 vite-plugin-imp@^2.4.0:
   version "2.4.0"

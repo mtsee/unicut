@@ -131,7 +131,8 @@ const useBackground = (
           uploadBase64,
           reURL: reURL,
         });
-        resource.noAudioTracks = res.noAudioTracks;
+        // audio 素材必然存在音轨，不允许被探测结果覆盖为无音轨
+        resource.noAudioTracks = resource.type === 'audio' ? false : res.noAudioTracks;
         resource.attrs.frames = res.frames;
         resource.attrs.frameScale = res.frameScale;
         options.framesURL = res.frames;
@@ -145,7 +146,7 @@ const useBackground = (
           updateMaterialAttrs(resource.originId, {
             framesPath: res.frames,
             frameScale: res.frameScale,
-            noAudioTracks: res.noAudioTracks,
+            noAudioTracks: resource.type === 'audio' ? false : res.noAudioTracks,
           }).catch(e => console.warn('同步 IndexedDB 帧图数据失败:', e));
         }
       } else {
